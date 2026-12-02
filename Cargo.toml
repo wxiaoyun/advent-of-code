@@ -3,7 +3,7 @@ resolver = "3"
 members = [
   "2023/rust",
   "2024/rust",
-  "2025/rust",
+  "2025/rust", "2026/rust",
   "crate/aoc-scraper",
   "crate/util",
   "crate/util-macro",

@@ -125,6 +125,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "aoc-2026"
+version = "0.1.0"
+dependencies = [
+ "util",
+]
+
+[[package]]
 name = "aoc-scraper"
 version = "0.1.0"
 dependencies = [
