@@ -7,4 +7,5 @@ license.workspace = true
 keywords.workspace = true
 
 [dependencies]
+tap.workspace = true
 util.path = "../../crate/util"
