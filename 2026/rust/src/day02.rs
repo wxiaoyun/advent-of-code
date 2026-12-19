@@ -22,7 +22,7 @@ pub fn part_one(input: impl AsRef<str>) -> i64 {
                 .copied()
                 .unwrap();
             println!("{:?} {:?}", i, steps);
-            (i + steps)
+            i + steps
         })
         .pipe(|i| i as i64)
 }
@@ -45,7 +45,7 @@ pub fn part_two(input: impl AsRef<str>) -> i64 {
     let mut cur_pos = 0;
 
     while !cnt.is_empty() {
-        let mut to_remove = cnt.iter().nth(0).map(|(ch, cnt)| *ch).unwrap();
+        let mut to_remove = cnt.iter().nth(0).map(|(ch, _)| *ch).unwrap();
         let mut to_remove_dist = lkup[cur_pos].get(&to_remove).copied().unwrap();
 
         for (ch, _) in cnt.iter() {

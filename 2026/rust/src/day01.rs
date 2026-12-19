@@ -1,4 +1,4 @@
-use std::collections::{HashMap, hash_map::Entry};
+use std::collections::HashMap;
 
 use tap::Tap;
 
@@ -10,7 +10,7 @@ pub fn part_one(input: impl AsRef<str>) -> i64 {
         prv
     });
 
-    let mut list = cntr
+    let list = cntr
         .into_iter()
         .map(|(k, v)| (v, k))
         .collect::<Vec<_>>()
@@ -30,7 +30,7 @@ pub fn part_two(input: impl AsRef<str>) -> i64 {
         prv
     });
 
-    let mut list = cntr
+    let list = cntr
         .into_iter()
         .map(|(k, v)| (v, k))
         .collect::<Vec<_>>()
