@@ -35,7 +35,7 @@ enum IntRangeOption {
     Selection(Vec<i64>),
 }
 
-const RANGE_FORMAT: &str = "Expected range format of \\d+-\\d+";
+const RANGE_FORMAT: &str = "Expected range format of \\d+..\\d+";
 const SELECTION_FORMAT: &str = "Expected selection format of \\d+,\\d(,\\d+)*";
 
 impl From<IntRangeOption> for Vec<i64> {
@@ -52,20 +52,9 @@ impl FromStr for IntRangeOption {
     type Err = anyhow::Error;
 
     fn from_str(s: &str) -> std::result::Result<Self, Self::Err> {
-        if s.contains('-') {
-            let mut ranges = s.split('-');
-            let left_num = ranges
-                .next()
-                .context(RANGE_FORMAT)?
-                .parse::<i64>()
-                .context(RANGE_FORMAT)?;
-
-            let right_num = ranges
-                .next()
-                .context(RANGE_FORMAT)?
-                .parse::<i64>()
-                .context(RANGE_FORMAT)?;
-
+        if let Some((left, right)) = s.split_once("..") {
+            let left_num = left.parse::<i64>().context(RANGE_FORMAT)?;
+            let right_num = right.parse::<i64>().context(RANGE_FORMAT)?;
             return Ok(Self::Range(left_num, right_num));
         }
 
@@ -286,4 +275,18 @@ async fn fetch_input(cli: Client, year: i64, day: i64, max_retries: u8, delay: u
     println!("Saved input for Advent of Code {year}/{day:0>2}");
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_day_options() {
+        let days = |s: &str| Vec::<i64>::from(s.parse::<IntRangeOption>().unwrap());
+        assert_eq!(days("2..4"), vec![2, 3, 4]);
+        assert_eq!(days("1,3"), vec![1, 3]);
+        assert_eq!(days("7"), vec![7]);
+        assert!("2-4".parse::<IntRangeOption>().is_err());
+    }
 }

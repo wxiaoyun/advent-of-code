@@ -4,12 +4,18 @@
 # [USAGE] arg "<language>" help="Programming language" {
 # [USAGE]   choices "rust" "zig" "ocaml"
 # [USAGE] }
-# [USAGE] flag "-y --year <year>" help="Year"
-# [USAGE] flag "-d --day <day>" help="Day"
+# [USAGE] flag "-y --year <year>" help="Year (defaults to current year)"
+# [USAGE] flag "-d --day <day>" help="Day or inclusive range like 2..12 (defaults to current day)"
 # [USAGE] flag "-f --force" global=#true
 
 import sys
+from datetime import date
 from pathlib import Path
+
+
+def parse_days(s: str) -> range:
+    lo, sep, hi = s.partition("..")
+    return range(int(lo), int(hi) + 1) if sep else range(int(lo), int(lo) + 1)
 
 
 def main():
@@ -17,8 +23,8 @@ def main():
 
     ap = ArgumentParser()
     ap.add_argument("language")
-    ap.add_argument("-y", "--year", type=int)
-    ap.add_argument("-d", "--day", type=int)
+    ap.add_argument("-y", "--year", type=int, default=date.today().year)
+    ap.add_argument("-d", "--day", type=parse_days, default=str(date.today().day))
     ap.add_argument("-f", "--force", action="store_true")
     args = ap.parse_args()
 
@@ -27,27 +33,30 @@ def main():
     assert template.exists() and template.is_file()
     content = template.read_bytes()
 
-    out = Path(str(args.year)) / lang
-    match lang:
-        case "rust":
-            out = out / "src" / f"day{args.day:0>2}.rs"
-        case "zig":
-            out = out / f"day{args.day:0>2}.zig"
-        case "ocaml":
-            out = out / f"day{args.day:0>2}.ml"
-        case _:
-            print(f"Template for {lang} does not exist")
-            sys.exit(1)
+    base = Path(str(args.year)) / lang
+    skipped = False
+    for day in args.day:
+        match lang:
+            case "rust":
+                out = base / "src" / f"day{day:0>2}.rs"
+            case "zig":
+                out = base / f"day{day:0>2}.zig"
+            case "ocaml":
+                out = base / f"day{day:0>2}.ml"
+            case _:
+                print(f"Template for {lang} does not exist")
+                sys.exit(1)
 
-    if out.exists() and not args.force:
-        print(f"{out} already exists, skipping")
-        sys.exit(1)
+        if out.exists() and not args.force:
+            print(f"{out} already exists, skipping")
+            skipped = True
+            continue
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(content)
-    print(f"Copied {lang} template")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(content)
+        print(f"Copied {lang} template to {out}")
 
-    sys.exit(0)
+    sys.exit(1 if skipped else 0)
 
 
 if __name__ == "__main__":
